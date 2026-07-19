@@ -1,0 +1,8 @@
+/* Aurora Veil — shimmering green-teal */
+ytd-watch-metadata h1,
+#title h1 {
+  text-shadow: 0 0 16px color-mix(in srgb, var(--stardust-accent) 55%, transparent);
+}
+#movie_player .ytp-chrome-bottom {
+  box-shadow: 0 -8px 30px rgba(58, 255, 163, 0.12);
+}

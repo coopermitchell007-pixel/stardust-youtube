@@ -1,0 +1,623 @@
+/* =========================================================================
+   Stardust YT — base layer for youtube.com
+   ========================================================================= */
+:root {
+  --sd-radius-s: 8px;
+  --sd-radius-m: 12px;
+  --sd-radius-l: 16px;
+  --sd-glass: color-mix(in srgb, var(--stardust-accent) 9%, rgba(8, 8, 16, 0.88));
+  --sd-glass-border: color-mix(in srgb, var(--stardust-accent) 32%, rgba(255, 255, 255, 0.09));
+  --sd-text: rgba(255, 255, 255, 0.92);
+  --sd-text-dim: rgba(255, 255, 255, 0.55);
+  --sd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- background + canvases (always behind UI + video) --------------------- */
+html {
+  background: var(--stardust-bg, #05060f) !important;
+  background-attachment: scroll !important;
+}
+body { background: transparent !important; }
+
+/* Soft accent glow — static (animated layers were a paint cost on watch pages) */
+html::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 760px at 24% 6%, color-mix(in srgb, var(--stardust-accent) 36%, transparent), transparent 66%),
+    radial-gradient(1000px 820px at 84% 92%, color-mix(in srgb, var(--stardust-accent) 22%, transparent), transparent 70%);
+}
+
+#stardust-bg,
+#stardust-starfield,
+#stardust-blackhole {
+  position: fixed !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+#stardust-bg { z-index: -3 !important; }
+
+/* --- make YouTube layers see-through -------------------------------------- */
+html, ytd-app, #content, #page-manager, ytd-page-manager,
+ytd-browse, ytd-watch-flexy, ytd-search, ytd-two-column-browse-results-renderer {
+  --yt-spec-base-background: transparent !important;
+  --yt-spec-general-background-a: transparent !important;
+  --yt-spec-general-background-b: transparent !important;
+  --yt-spec-general-background-c: transparent !important;
+  --yt-spec-brand-background-solid: transparent !important;
+  --yt-spec-brand-background-primary: transparent !important;
+  --yt-spec-brand-background-secondary: transparent !important;
+  --yt-spec-raised-background: transparent !important;
+  --yt-spec-menu-background: rgba(12, 12, 24, 0.92) !important;
+  --yt-spec-additive-background: rgba(255, 255, 255, 0.06) !important;
+  --ytd-searchbox-background: rgba(12, 12, 24, 0.55) !important;
+  --ytd-searchbox-legacy-button-color: rgba(255, 255, 255, 0.08) !important;
+  --yt-spec-static-brand-red: var(--stardust-accent) !important;
+  --yt-spec-themed-blue: var(--stardust-accent) !important;
+  --yt-spec-call-to-action: var(--stardust-accent) !important;
+  --yt-spec-text-primary: rgba(255, 255, 255, 0.94) !important;
+  --yt-spec-text-secondary: rgba(255, 255, 255, 0.65) !important;
+  /* Like / chip buttons read these tokens */
+  --yt-spec-badge-chip-background: color-mix(in srgb, var(--stardust-accent) 12%, rgba(255,255,255,0.08)) !important;
+  --yt-spec-button-chip-background-hover: color-mix(in srgb, var(--stardust-accent) 22%, rgba(255,255,255,0.10)) !important;
+  --yt-spec-10-percent-layer: rgba(255, 255, 255, 0.08) !important;
+  --yt-spec-15-percent-layer: rgba(255, 255, 255, 0.10) !important;
+  --yt-spec-mono-tonal-fill: color-mix(in srgb, var(--stardust-accent) 14%, rgba(12, 12, 28, 0.92)) !important;
+  --yt-spec-mono-tonal-hover: color-mix(in srgb, var(--stardust-accent) 26%, rgba(12, 12, 28, 0.95)) !important;
+  --yt-spec-outline: color-mix(in srgb, var(--stardust-accent) 28%, rgba(255,255,255,0.08)) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+ytd-app,
+#content.ytd-app,
+ytd-page-manager,
+#page-manager,
+ytd-browse,
+ytd-watch-flexy,
+ytd-search,
+#columns,
+#primary,
+#secondary,
+#primary-inner,
+#secondary-inner,
+#contents,
+ytd-rich-grid-renderer,
+ytd-rich-item-renderer,
+ytd-rich-section-renderer,
+ytd-item-section-renderer,
+ytd-section-list-renderer,
+ytd-two-column-browse-results-renderer,
+ytd-watch-next-secondary-results-renderer,
+ytd-playlist-panel-renderer,
+#related,
+#below,
+#above-the-fold,
+#chat-container,
+#panels,
+ytd-merch-shelf-renderer {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Only the actual player surface is opaque black — do NOT paint full-bleed /
+   outer chrome black (that caused the floating transparent black box). */
+#movie_player,
+.html5-video-player {
+  background: #000 !important;
+  background-color: #000 !important;
+}
+#movie_player video,
+.html5-main-video {
+  background: #000 !important;
+}
+
+/* --- glassmorphism on masthead + chips ------------------------------------ */
+/* Glass: solid fill only — backdrop-filter over video is a heavy paint cost */
+body.stardust-glass ytd-masthead,
+body.stardust-glass #masthead-container,
+body.stardust-glass #background.ytd-masthead {
+  background: rgba(10, 11, 24, calc(var(--stardust-glass-opacity, 0.55) + 0.25)) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+body.stardust-glass #guide-content,
+body.stardust-glass ytd-mini-guide-renderer,
+body.stardust-glass tp-yt-app-drawer #header {
+  background: rgba(10, 11, 24, calc(var(--stardust-glass-opacity, 0.55) + 0.2)) !important;
+}
+
+/* progress / accent */
+.ytp-play-progress,
+.ytp-swatch-background-color,
+.ytp-swatch-color {
+  background: var(--stardust-accent) !important;
+  background-color: var(--stardust-accent) !important;
+}
+.ytp-scrubber-button {
+  background: var(--stardust-accent) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--stardust-accent) 70%, transparent) !important;
+}
+#progress.ytd-thumbnail-overlay-resume-playback-renderer,
+.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled {
+  background: var(--stardust-accent) !important;
+}
+
+/* --- watch metadata / likes / actions (was still stock YT chrome) --------- */
+ytd-watch-metadata,
+#above-the-fold,
+#title.ytd-watch-metadata,
+#description.ytd-watch-metadata,
+#description-inner,
+ytd-text-inline-expander,
+#owner,
+ytd-video-owner-renderer,
+#top-row,
+#bottom-row,
+#actions,
+#actions-inner,
+#menu,
+#menu-container,
+ytd-menu-renderer,
+#top-level-buttons-computed,
+#flexible-item-buttons,
+segmented-like-dislike-button-view-model,
+like-button-view-model,
+dislike-button-view-model,
+/* Modern Polymer view-models for like/dislike cluster */
+yt-button-view-model,
+yt-icon-button,
+button-view-model,
+toggle-button-view-model {
+  --yt-spec-button-chip-background-hover: color-mix(in srgb, var(--stardust-accent) 18%, transparent) !important;
+  --yt-spec-badge-chip-background: rgba(255, 255, 255, 0.08) !important;
+  --yt-spec-10-percent-layer: rgba(255, 255, 255, 0.08) !important;
+  --yt-spec-15-percent-layer: rgba(255, 255, 255, 0.10) !important;
+  --yt-spec-additive-background: rgba(255, 255, 255, 0.06) !important;
+  --yt-spec-button-chip-background-enabled: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Like / dislike segmented pill + Share / Download / etc. */
+#actions ytd-menu-renderer,
+#actions #top-level-buttons-computed,
+#actions-inner,
+segmented-like-dislike-button-view-model,
+#segmented-like-dislike-button,
+like-button-view-model,
+dislike-button-view-model,
+#top-level-buttons-computed > *,
+#flexible-item-buttons > * {
+  background: transparent !important;
+}
+
+/* The grey “chip” buttons under the title */
+ytd-watch-metadata .yt-spec-button-shape-next--tonal,
+ytd-watch-metadata .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
+#actions .yt-spec-button-shape-next,
+#actions .yt-spec-button-shape-next--tonal,
+#actions .yt-spec-button-shape-next--text,
+#top-level-buttons-computed .yt-spec-button-shape-next,
+#flexible-item-buttons .yt-spec-button-shape-next,
+segmented-like-dislike-button-view-model .yt-spec-button-shape-next,
+like-button-view-model .yt-spec-button-shape-next,
+dislike-button-view-model .yt-spec-button-shape-next,
+button-view-model .yt-spec-button-shape-next,
+yt-button-shape .yt-spec-button-shape-next {
+  background: color-mix(in srgb, var(--stardust-accent) 14%, rgba(12, 12, 28, 0.92)) !important;
+  background-color: color-mix(in srgb, var(--stardust-accent) 14%, rgba(12, 12, 28, 0.92)) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid color-mix(in srgb, var(--stardust-accent) 28%, rgba(255, 255, 255, 0.08)) !important;
+  box-shadow: none !important;
+}
+
+ytd-watch-metadata .yt-spec-button-shape-next--tonal:hover,
+#actions .yt-spec-button-shape-next:hover,
+#top-level-buttons-computed .yt-spec-button-shape-next:hover,
+#flexible-item-buttons .yt-spec-button-shape-next:hover,
+segmented-like-dislike-button-view-model .yt-spec-button-shape-next:hover {
+  background: color-mix(in srgb, var(--stardust-accent) 28%, rgba(12, 12, 28, 0.95)) !important;
+  border-color: color-mix(in srgb, var(--stardust-accent) 50%, transparent) !important;
+}
+
+/* Pressed / liked state */
+#actions .yt-spec-button-shape-next--tonal[aria-pressed="true"],
+#actions .yt-spec-button-shape-next[aria-pressed="true"],
+like-button-view-model .yt-spec-button-shape-next[aria-pressed="true"],
+segmented-like-dislike-button-view-model button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--stardust-accent) 42%, rgba(12, 12, 28, 0.95)) !important;
+  color: #fff !important;
+  border-color: var(--stardust-accent) !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--stardust-accent) 40%, transparent) !important;
+}
+
+/* Icons inside those chips */
+#actions yt-icon,
+#actions .yt-spec-button-shape-next__icon,
+#top-level-buttons-computed yt-icon,
+segmented-like-dislike-button-view-model yt-icon,
+like-button-view-model yt-icon,
+dislike-button-view-model yt-icon {
+  color: rgba(255, 255, 255, 0.9) !important;
+  fill: currentColor !important;
+}
+#actions .yt-spec-button-shape-next[aria-pressed="true"] yt-icon,
+like-button-view-model .yt-spec-button-shape-next[aria-pressed="true"] yt-icon {
+  color: #fff !important;
+}
+
+/* Segmented like|dislike divider */
+segmented-like-dislike-button-view-model .yt-spec-button-shape-next--segmented-start,
+segmented-like-dislike-button-view-model .yt-spec-button-shape-next--segmented-end,
+#segmented-like-dislike-button .yt-spec-button-shape-next {
+  border-color: color-mix(in srgb, var(--stardust-accent) 28%, rgba(255, 255, 255, 0.08)) !important;
+}
+
+/* Subscribe button — accent filled */
+#owner #subscribe-button .yt-spec-button-shape-next--filled,
+ytd-watch-metadata #subscribe-button .yt-spec-button-shape-next--filled,
+#subscribe-button-shape .yt-spec-button-shape-next--filled {
+  background: var(--stardust-accent) !important;
+  background-color: var(--stardust-accent) !important;
+  color: #fff !important;
+  border: none !important;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--stardust-accent) 45%, transparent) !important;
+}
+#owner #subscribe-button .yt-spec-button-shape-next--tonal,
+ytd-watch-metadata #subscribe-button .yt-spec-button-shape-next--tonal {
+  background: color-mix(in srgb, var(--stardust-accent) 18%, rgba(12, 12, 28, 0.92)) !important;
+  color: #fff !important;
+  border: 1px solid color-mix(in srgb, var(--stardust-accent) 35%, transparent) !important;
+}
+
+/* Description / metadata cards under the player */
+#description,
+#description-inline-expander,
+ytd-text-inline-expander,
+#info-container,
+ytd-watch-info-text {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+#description-inner,
+ytd-watch-metadata #description {
+  background: color-mix(in srgb, var(--stardust-accent) 6%, rgba(8, 8, 18, 0.55)) !important;
+  border: 1px solid color-mix(in srgb, var(--stardust-accent) 16%, rgba(255, 255, 255, 0.06)) !important;
+  border-radius: 12px !important;
+}
+
+/* Channel name / title text */
+ytd-watch-metadata h1,
+ytd-watch-metadata #title h1,
+ytd-video-owner-renderer #channel-name,
+#channel-name a {
+  color: rgba(255, 255, 255, 0.95) !important;
+}
+
+a:hover, .yt-simple-endpoint:hover { color: var(--stardust-accent) !important; }
+::selection { background: var(--stardust-accent); color: #fff; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--stardust-accent) 55%, transparent);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track { background: transparent; }
+
+/* --- hide ads / promos via CSS (belt + suspenders with network block) ----- */
+/* Do NOT hide .ytp-skip-ad-button* — JS needs them clickable */
+body.stardust-adblock ytd-ad-slot-renderer,
+body.stardust-adblock ytd-banner-promo-renderer,
+body.stardust-adblock ytd-promoted-sparkles-web-renderer,
+body.stardust-adblock ytd-promoted-sparkles-text-search-renderer,
+body.stardust-adblock ytd-in-feed-ad-layout-renderer,
+body.stardust-adblock ytd-display-ad-renderer,
+body.stardust-adblock ytd-action-companion-ad-renderer,
+body.stardust-adblock ytd-player-legacy-desktop-watch-ads-renderer,
+body.stardust-adblock #player-ads,
+body.stardust-adblock #masthead-ad,
+body.stardust-adblock ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+body.stardust-adblock ytd-search-pyv-renderer,
+body.stardust-adblock ytd-companion-slot-renderer,
+body.stardust-adblock .ytp-ad-overlay-container,
+body.stardust-adblock .ytp-ad-overlay-slot,
+body.stardust-adblock .ytp-ad-image-overlay,
+body.stardust-adblock .ytp-ad-overlay-image,
+body.stardust-adblock .ytp-ad-text-overlay,
+body.stardust-adblock .ytp-ad-action-interstitial,
+body.stardust-adblock .ytp-ad-action-interstitial-slot,
+body.stardust-adblock .ytp-ad-action-interstitial-static,
+body.stardust-adblock .ytp-ad-player-overlay-flyout-cta,
+body.stardust-adblock .ytp-ad-player-overlay-flyout-cta-static,
+body.stardust-adblock .ytp-ad-action-interstitial,
+body.stardust-adblock .ytp-ad-action-interstitial-slot,
+body.stardust-adblock .ytp-ad-action-interstitial-static,
+body.stardust-adblock .ytp-ad-action-interstitial-background-container,
+body.stardust-adblock .ytp-ad-message-container,
+body.stardust-adblock .ytp-ad-overlay-ad-info,
+body.stardust-adblock ytd-mealbar-promo-renderer,
+body.stardust-adblock ytd-statement-banner-renderer,
+body.stardust-adblock ytd-primetime-promo-renderer,
+body.stardust-adblock ytd-inline-survey-renderer,
+body.stardust-adblock ytd-brand-video-singleton-renderer,
+body.stardust-adblock ytd-brand-video-shelf-renderer,
+body.stardust-adblock ytd-companion-slot-renderer,
+body.stardust-adblock .ytp-suggested-action {
+  display: none !important;
+}
+
+/* Skip buttons stay visible so JS can click them. */
+
+/* optional layout tweaks */
+body.stardust-hide-shorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+body.stardust-hide-shorts ytd-reel-shelf-renderer,
+body.stardust-hide-shorts ytd-rich-shelf-renderer[is-shorts],
+body.stardust-hide-shorts [is-shorts],
+body.stardust-hide-shorts ytd-guide-entry-renderer a[title="Shorts"],
+body.stardust-hide-shorts ytd-mini-guide-entry-renderer a[title="Shorts"] {
+  display: none !important;
+}
+
+body.stardust-hide-comments #comments,
+body.stardust-hide-comments ytd-comments {
+  display: none !important;
+}
+
+/* toast */
+#stardust-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%) translateY(12px);
+  z-index: 2147483646;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(12, 12, 28, 0.92);
+  border: 1px solid color-mix(in srgb, var(--stardust-accent) 45%, transparent);
+  color: #fff;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.25s var(--sd-ease);
+  max-width: min(90vw, 480px);
+  text-align: center;
+}
+#stardust-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* =========================================================================
+   Launcher + control panel
+   ========================================================================= */
+#stardust-launcher {
+  position: fixed;
+  right: 24px;
+  bottom: 28px;
+  z-index: 2147483646;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background:
+    radial-gradient(circle at 32% 28%, #fff2, transparent 40%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--stardust-accent) 85%, #000), #0c0b22 78%);
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 28px color-mix(in srgb, var(--stardust-accent) 60%, transparent),
+              inset 0 0 14px rgba(255,255,255,0.22);
+  transition: transform 0.25s cubic-bezier(.2,.9,.3,1.4), box-shadow 0.25s ease;
+}
+#stardust-launcher::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--stardust-accent) 70%, transparent);
+  opacity: 0.6; animation: stardust-pulse 2.6s ease-out infinite;
+}
+@keyframes stardust-pulse {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  70% { transform: scale(1.35); opacity: 0; }
+  100% { opacity: 0; }
+}
+#stardust-launcher:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 44px color-mix(in srgb, var(--stardust-accent) 90%, transparent),
+              inset 0 0 16px rgba(255,255,255,0.3);
+}
+#stardust-launcher .stardust-orbit {
+  display: inline-block;
+  text-shadow: 0 0 10px #fff, 0 0 18px var(--stardust-accent);
+  animation: stardust-spin 9s linear infinite;
+}
+@keyframes stardust-spin { to { transform: rotate(360deg); } }
+
+#stardust-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 96px;
+  z-index: 2147483646;
+  width: 372px;
+  max-height: 78vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 0 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(24,18,54,0.92), rgba(10,11,24,0.92));
+  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  color: #ece9ff;
+  font-family: system-ui, -apple-system, sans-serif;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.6),
+              0 0 0 1px color-mix(in srgb, var(--stardust-accent) 22%, transparent),
+              0 0 40px color-mix(in srgb, var(--stardust-accent) 18%, transparent);
+  transform: translateY(18px) scale(0.95);
+  transform-origin: bottom right;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(.2,.9,.3,1.3);
+}
+#stardust-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+#stardust-panel::-webkit-scrollbar { width: 8px; }
+#stardust-panel::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--stardust-accent) 50%, transparent);
+  border-radius: 8px;
+}
+
+.stardust-head {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 18px;
+  background:
+    linear-gradient(120deg,
+      color-mix(in srgb, var(--stardust-accent) 55%, transparent),
+      transparent 40%,
+      color-mix(in srgb, var(--stardust-accent) 35%, transparent) 75%,
+      transparent),
+    rgba(12,13,28,0.7);
+  background-size: 220% 100%;
+  animation: stardust-aurora 9s ease infinite;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px 20px 0 0;
+  backdrop-filter: blur(8px);
+}
+@keyframes stardust-aurora {
+  0%,100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
+}
+.stardust-logo {
+  font-weight: 800; font-size: 18px; letter-spacing: 0.6px;
+  background: linear-gradient(90deg, #fff, color-mix(in srgb, var(--stardust-accent) 70%, #fff));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stardust-x {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+  width: 26px; height: 26px; border-radius: 50%;
+  color: #cfcae6; cursor: pointer; font-size: 13px; line-height: 1;
+}
+.stardust-x:hover { color: #fff; background: rgba(255,255,255,0.18); }
+
+.stardust-section { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.06); }
+.stardust-label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px;
+  color: color-mix(in srgb, var(--stardust-accent) 55%, #b7b2dd);
+  margin-bottom: 12px; font-weight: 700;
+}
+
+.stardust-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stardust-theme-btn {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 8px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03); color: #ece9ff;
+  text-align: left; position: relative;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.stardust-theme-btn:hover { transform: translateY(-2px); background: rgba(255,255,255,0.06); }
+.stardust-theme-btn.active {
+  border-color: var(--swatch);
+  box-shadow: 0 0 0 1px var(--swatch), 0 6px 22px color-mix(in srgb, var(--swatch) 45%, transparent);
+}
+.stardust-theme-btn.active::before {
+  content: '✓'; position: absolute; top: 6px; left: 8px; z-index: 2;
+  font-size: 11px; font-weight: 800; color: #fff;
+  text-shadow: 0 0 8px var(--swatch);
+}
+.stardust-preview {
+  height: 58px; border-radius: 10px; position: relative; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: inset 0 0 24px rgba(0,0,0,0.4);
+}
+.stardust-preview::after {
+  content: '▶'; position: absolute; right: 8px; bottom: 4px;
+  color: #fff; opacity: 0.85; font-size: 11px;
+  text-shadow: 0 0 8px var(--swatch);
+}
+.stardust-tname { font-size: 12.5px; font-weight: 600; line-height: 1.2; white-space: normal; }
+.stardust-badge {
+  position: absolute; top: 6px; right: 6px; z-index: 2;
+  font-size: 8px; letter-spacing: 0.5px; text-transform: uppercase;
+  background: color-mix(in srgb, var(--swatch) 70%, #000); color: #fff;
+  padding: 2px 5px; border-radius: 6px;
+}
+
+.stardust-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+.stardust-mini-btn {
+  flex: 1; padding: 9px 8px; border-radius: 10px; cursor: pointer;
+  font-size: 11.5px; font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05); color: #ddd;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.stardust-mini-btn:hover {
+  background: color-mix(in srgb, var(--stardust-accent) 22%, rgba(255,255,255,0.05));
+  border-color: color-mix(in srgb, var(--stardust-accent) 50%, transparent);
+}
+
+.stardust-toggle-row, .stardust-slider-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0; font-size: 13.5px;
+}
+.stardust-slider-row label, .stardust-toggle-row label { color: #d9d5f0; }
+
+.stardust-toggle-row input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; position: relative;
+  width: 42px; height: 24px; border-radius: 14px; cursor: pointer; flex: none;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.1);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.stardust-toggle-row input[type="checkbox"]::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  transition: transform 0.2s cubic-bezier(.2,.9,.3,1.4);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+.stardust-toggle-row input[type="checkbox"]:checked {
+  background: var(--stardust-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--stardust-accent) 70%, transparent);
+}
+.stardust-toggle-row input[type="checkbox"]:checked::after { transform: translateX(18px); }
+.stardust-toggle-row input[type="checkbox"]:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.stardust-slider-row input[type="range"] {
+  appearance: none; -webkit-appearance: none; width: 170px; height: 6px;
+  border-radius: 6px; background: rgba(255,255,255,0.15); cursor: pointer;
+}
+.stardust-slider-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--stardust-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--stardust-accent) 80%, transparent);
+  border: 2px solid #fff;
+}
+
+input[type="color"]#stardust-accent {
+  width: 48px; height: 34px; border: 1px solid rgba(255,255,255,0.15);
+  background: none; cursor: pointer; border-radius: 10px; padding: 2px;
+}
+
+.stardust-discord-id { margin-top: 10px; }
+.stardust-discord-help {
+  font-size: 11px; color: #9a95c4; margin-bottom: 8px; line-height: 1.4;
+}
+#stardust-discord-id {
+  width: 100%; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.3);
+  color: #fff; font-size: 12px; box-sizing: border-box;
+}
+#stardust-discord-id:focus {
+  outline: none; border-color: var(--stardust-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--stardust-accent) 35%, transparent);
+}
+
+.stardust-hint {
+  font-size: 11px; color: #8b86b3; line-height: 1.45; margin-top: 6px;
+}
+.stardust-foot {
+  font-size: 10px; color: #7b77a0; text-align: center; padding: 12px 18px 0;
+}

@@ -1,0 +1,11 @@
+{
+  "id": "blackhole",
+  "name": "Event Horizon",
+  "author": "Stardust",
+  "accent": "#ff8c42",
+  "background": "radial-gradient(1400px 1000px at 50% 42%, #1a0a02 0%, rgba(26,10,2,0) 58%), #030101",
+  "glass": { "blur": 22, "opacity": 0.55 },
+  "starfield": { "enabled": true, "count": 220, "color": "#ffe6c2", "speed": 0.16, "size": 1.5, "twinkle": true, "shootingStars": false },
+  "visualizer": { "enabled": true, "color": "#ff8c42", "style": "bars" },
+  "blackhole": { "enabled": true, "color": "#ff8c42" }
+}

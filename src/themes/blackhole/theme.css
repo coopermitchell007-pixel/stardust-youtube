@@ -1,0 +1,11 @@
+/* Event Horizon — molten accretion glow */
+ytd-watch-metadata h1,
+#title h1 {
+  text-shadow: 0 0 20px color-mix(in srgb, var(--stardust-accent) 70%, transparent);
+}
+#movie_player .ytp-chrome-bottom {
+  box-shadow: 0 -10px 36px rgba(255, 140, 66, 0.18);
+}
+ytd-masthead {
+  box-shadow: 0 8px 40px rgba(255, 122, 24, 0.1);
+}
